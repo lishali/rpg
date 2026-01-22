@@ -112,13 +112,13 @@
 
 h1 {
   font-family: 'Cinzel', serif;
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(24px, 3.4vw, 38px);
   margin: 0;
 }
 
 h2 {
-  font-size: 18px;
-  margin: 14px 0 8px;
+  font-size: 16px;
+  margin: 12px 0 6px;
   font-family: 'Space Grotesk', sans-serif;
 }
 
@@ -171,8 +171,7 @@ button {
   gap: 24px;
   box-shadow: 0 0 28px rgba(255, 90, 162, 0.2);
   animation: rise 0.5s ease;
-  max-height: calc(100vh - 220px);
-  overflow: hidden;
+  min-height: auto;
 }
 
 .step-card.preview {
@@ -183,13 +182,56 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: visible;
 }
 
 .pill-grid {
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.card-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.option-card {
+  background: rgba(22, 10, 38, 0.85);
+  border: 1px solid rgba(255, 107, 177, 0.35);
+  border-radius: 16px;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  color: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.option-card__image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.option-card__label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.option-card.is-active {
+  border-color: rgba(255, 107, 177, 0.9);
+  box-shadow: 0 0 16px rgba(255, 107, 177, 0.45);
+  transform: translateY(-1px);
+}
+
+.option-card.placeholder .option-card__image {
+  background: linear-gradient(135deg, rgba(255, 90, 162, 0.2), rgba(88, 46, 160, 0.3));
 }
 
 .option-pill {
@@ -316,7 +358,7 @@ button {
 
 .art-frame {
   width: 100%;
-  min-height: 260px;
+  min-height: 240px;
   border-radius: 18px;
   border: 1px dashed rgba(255, 255, 255, 0.2);
   background: radial-gradient(circle at top, rgba(120, 60, 200, 0.35), rgba(22, 8, 34, 0.9));
@@ -351,6 +393,7 @@ button {
 }
 
 .pill-grid,
+.card-grid,
 .radio-group,
 .stat-block,
 .decision-list {
@@ -381,8 +424,12 @@ button {
 }
 
 .decision-item {
-  display: flex;
+  display: grid;
   gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 107, 177, 0.25);
+  background: rgba(18, 8, 32, 0.7);
 }
 
 .decision-item input {
@@ -392,6 +439,33 @@ button {
 .decision-actions {
   display: flex;
   gap: 6px;
+}
+
+.decision-options {
+  display: grid;
+  gap: 8px;
+}
+
+.decision-option {
+  display: flex;
+  gap: 8px;
+}
+
+.decision-option input {
+  flex: 1;
+}
+
+.decision-option button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.add-option {
+  width: fit-content;
+  padding: 6px 12px;
 }
 
 .decision-actions button {
@@ -409,6 +483,14 @@ button {
 
 .preview-panel {
   gap: 12px;
+}
+
+.preview-image {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  object-fit: cover;
+  max-height: 260px;
 }
 
 .parchment {
@@ -503,6 +585,7 @@ button {
   .step-card,
   .step-card.preview {
     grid-template-columns: 1fr;
+    min-height: auto;
   }
 
   .wizard-actions {
@@ -523,5 +606,33 @@ button {
 
   .stat-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 800px) {
+  .app {
+    gap: 16px;
+    padding: 16px clamp(12px, 2.5vw, 28px) 24px;
+  }
+
+  .wizard {
+    gap: 16px;
+  }
+
+  .step-card {
+    min-height: auto;
+  }
+
+  .option-pill,
+  .radio-row,
+  .select-row,
+  .decision-item,
+  .field input,
+  .field textarea {
+    font-size: 13px;
+  }
+
+  .art-frame {
+    min-height: 200px;
   }
 }

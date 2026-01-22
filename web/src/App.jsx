@@ -1,22 +1,52 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import './App.css';
-import step1Hero from './assets/step1-hero.jpg';
-import step2World from './assets/step2-world.jpg';
-import step3Hero from './assets/step3-hero.jpg';
-import step4Scene from './assets/step4-scene.jpg';
+import step1Beginner from './assets/step1-beginner.png';
+import step1Intermediate from './assets/step1-intermediate.png';
+import step1Advanced from './assets/step1-advanced.png';
+import step1Branching from './assets/step1-branching.png';
+import step1MiniQuest from './assets/step1-miniquest.png';
+import step1CardGame from './assets/step1-cardgame.png';
+import step1Fantasy from './assets/step1-fantasy.png';
+import step1Mystery from './assets/step1-mystery.png';
+import step1Romance from './assets/step1-romance.png';
+import step1Heroic from './assets/step1-heroic.png';
+import step1Gritty from './assets/step1-gritty.png';
+import step1Comedic from './assets/step1-comedic.png';
+import step2Arcane from './assets/step2-arcane.png';
+import step2Fractured from './assets/step2-fractured.png';
+import step2Shadow from './assets/step2-shadow.png';
+import step3Panel from './assets/step3-panel.png';
+import step4Panel from './assets/step4-panel.png';
+import step5Preview from './assets/step5-preview.jpg';
 
 const steps = [
-  'Choose Your Path',
-  'Build Your World',
+  'Choose Story Mode',
+  'Choose Campaign Mode',
+  'Choose Genre',
+  'Choose Narrator Tone',
+  'Select a World',
+  'Customize Your World',
   'Design Character Mechanics',
   'Interactive Scene Creation',
   'Preview & Iterate',
 ];
 
 const initialDecisions = [
-  'Leaving the tavern to the adventure...',
-  'You see a weird intervention in the courtyard...',
-  'You see a stranger in the corner booth...',
+  {
+    id: 'decision-1',
+    text: 'Leaving the tavern to the adventure...',
+    options: ['Approach the barkeep', 'Observe the room', 'Head outside'],
+  },
+  {
+    id: 'decision-2',
+    text: 'You see a weird intervention in the courtyard...',
+    options: ['Intervene', 'Pretend it is normal', 'Ask someone about it'],
+  },
+  {
+    id: 'decision-3',
+    text: 'You see a stranger in the corner booth...',
+    options: ['Sit nearby', 'Ignore them', 'Send a messenger'],
+  },
 ];
 
 function OptionButton({ active, label, onClick }) {
@@ -27,6 +57,32 @@ function OptionButton({ active, label, onClick }) {
       onClick={onClick}
     >
       {label}
+    </button>
+  );
+}
+
+function OptionCard({ active, label, image, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`option-card ${active ? 'is-active' : ''}`}
+      onClick={onClick}
+    >
+      <span className="option-card__image" style={{ backgroundImage: `url(${image})` }} />
+      <span className="option-card__label">{label}</span>
+    </button>
+  );
+}
+
+function OptionCardPlaceholder({ active, label, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`option-card placeholder ${active ? 'is-active' : ''}`}
+      onClick={onClick}
+    >
+      <span className="option-card__image" />
+      <span className="option-card__label">{label}</span>
     </button>
   );
 }
@@ -53,8 +109,8 @@ function App() {
     narrator: 'Heroic',
     world: 'Arcane Empire',
     magic: 'Regulated',
-    faction: 'Azure Conclave',
-    geography: 'Mage District',
+    factions: ['Azure Conclave'],
+    geographies: ['Mage District'],
     class: 'Court Mage',
     statSystem: 'Power',
     xpRules: 'Standard',
@@ -64,14 +120,82 @@ function App() {
     prologue: '',
     decisions: initialDecisions,
   });
+  const decisionCounter = useRef(initialDecisions.length + 1);
 
   const canGoBack = stepIndex > 0;
   const canGoNext = stepIndex < steps.length - 1;
 
   const stepTitle = useMemo(() => steps[stepIndex], [stepIndex]);
 
+  const storyModeImage = useMemo(() => {
+    switch (selections.storyMode) {
+      case 'Beginner (Short & Sweet)':
+        return step1Beginner;
+      case 'Intermediate (Character Customization...)':
+        return step1Intermediate;
+      case 'Advanced (Access to Personalization...)':
+        return step1Advanced;
+      default:
+        return step1Beginner;
+    }
+  }, [selections.storyMode]);
+
+  const campaignImage = useMemo(() => {
+    switch (selections.campaignMode) {
+      case 'Quest Mini-Game':
+        return step1MiniQuest;
+      case 'Card Game':
+        return step1CardGame;
+      default:
+        return step1Branching;
+    }
+  }, [selections.campaignMode]);
+
+  const genreImage = useMemo(() => {
+    switch (selections.genre) {
+      case 'Mystery/Thriller':
+        return step1Mystery;
+      case 'Romance':
+        return step1Romance;
+      default:
+        return step1Fantasy;
+    }
+  }, [selections.genre]);
+
+  const narratorImage = useMemo(() => {
+    switch (selections.narrator) {
+      case 'Gritty':
+        return step1Gritty;
+      case 'Comedic':
+        return step1Comedic;
+      default:
+        return step1Heroic;
+    }
+  }, [selections.narrator]);
+
+  const worldImage = useMemo(() => {
+    switch (selections.world) {
+      case 'Fractured City':
+        return step2Fractured;
+      case 'Shadow Market':
+        return step2Shadow;
+      default:
+        return step2Arcane;
+    }
+  }, [selections.world]);
+
   const updateSelection = (key, value) => {
     setSelections((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleListSelection = (key, value) => {
+    setSelections((prev) => {
+      const list = prev[key];
+      const next = list.includes(value)
+        ? list.filter((item) => item !== value)
+        : [...list, value];
+      return { ...prev, [key]: next };
+    });
   };
 
   const updateStat = (key, delta) => {
@@ -84,7 +208,7 @@ function App() {
   const updateDecision = (index, value) => {
     setSelections((prev) => {
       const next = [...prev.decisions];
-      next[index] = value;
+      next[index] = { ...next[index], text: value };
       return { ...prev, decisions: next };
     });
   };
@@ -99,8 +223,50 @@ function App() {
   const addDecision = () => {
     setSelections((prev) => ({
       ...prev,
-      decisions: [...prev.decisions, 'New decision point...'],
+      decisions: [
+        ...prev.decisions,
+        {
+          id: `decision-${decisionCounter.current++}`,
+          text: 'New decision point...',
+          options: ['Option A', 'Option B'],
+        },
+      ],
     }));
+  };
+
+  const updateDecisionOption = (decisionIndex, optionIndex, value) => {
+    setSelections((prev) => {
+      const next = [...prev.decisions];
+      const decision = next[decisionIndex];
+      const options = [...decision.options];
+      options[optionIndex] = value;
+      next[decisionIndex] = { ...decision, options };
+      return { ...prev, decisions: next };
+    });
+  };
+
+  const addDecisionOption = (decisionIndex) => {
+    setSelections((prev) => {
+      const next = [...prev.decisions];
+      const decision = next[decisionIndex];
+      next[decisionIndex] = {
+        ...decision,
+        options: [...decision.options, 'New option...'],
+      };
+      return { ...prev, decisions: next };
+    });
+  };
+
+  const removeDecisionOption = (decisionIndex, optionIndex) => {
+    setSelections((prev) => {
+      const next = [...prev.decisions];
+      const decision = next[decisionIndex];
+      next[decisionIndex] = {
+        ...decision,
+        options: decision.options.filter((_, i) => i !== optionIndex),
+      };
+      return { ...prev, decisions: next };
+    });
   };
 
   return (
@@ -156,62 +322,36 @@ function App() {
           <section className="step-card">
             <div className="panel">
               <h2>Choose Story Mode</h2>
-              <div className="pill-grid">
-                {[
-                  'Beginner (Short & Sweet)',
-                  'Intermediate (Character Customization...)',
-                  'Advanced (Access to Personalization...)',
-                ].map((item) => (
-                  <OptionButton
-                    key={item}
-                    label={item}
-                    active={selections.storyMode === item}
-                    onClick={() => updateSelection('storyMode', item)}
-                  />
-                ))}
-              </div>
-
-              <h2>Choose Campaign Mode</h2>
-              <div className="pill-grid">
-                {['Branching Story Campaign', 'Quest Mini-Game', 'Card Game'].map((item) => (
-                  <OptionButton
-                    key={item}
-                    label={item}
-                    active={selections.campaignMode === item}
-                    onClick={() => updateSelection('campaignMode', item)}
-                  />
-                ))}
-              </div>
-
-              <h2>Choose Genre</h2>
-              <div className="pill-grid">
-                {['Fantasy (LitRPG)', 'Mystery/Thriller', 'Romance'].map((item) => (
-                  <OptionButton
-                    key={item}
-                    label={item}
-                    active={selections.genre === item}
-                    onClick={() => updateSelection('genre', item)}
-                  />
-                ))}
-              </div>
-
-              <h2>Choose Narrator Tone</h2>
-              <div className="pill-grid">
-                {['Heroic', 'Gritty', 'Comedic'].map((item) => (
-                  <OptionButton
-                    key={item}
-                    label={item}
-                    active={selections.narrator === item}
-                    onClick={() => updateSelection('narrator', item)}
-                  />
-                ))}
+              <div className="card-grid">
+                <OptionCard
+                  label="Beginner (Short & Sweet)"
+                  image={step1Beginner}
+                  active={selections.storyMode === 'Beginner (Short & Sweet)'}
+                  onClick={() => updateSelection('storyMode', 'Beginner (Short & Sweet)')}
+                />
+                <OptionCard
+                  label="Intermediate (Character Customization...)"
+                  image={step1Intermediate}
+                  active={selections.storyMode === 'Intermediate (Character Customization...)'}
+                  onClick={() =>
+                    updateSelection('storyMode', 'Intermediate (Character Customization...)')
+                  }
+                />
+                <OptionCard
+                  label="Advanced (Access to Personalization...)"
+                  image={step1Advanced}
+                  active={selections.storyMode === 'Advanced (Access to Personalization...)'}
+                  onClick={() =>
+                    updateSelection('storyMode', 'Advanced (Access to Personalization...)')
+                  }
+                />
               </div>
             </div>
 
             <div className="art-panel">
               <div className="art-frame">
-                <img src={step1Hero} alt="Hero portrait concept art" />
-                <span>Hero portrait</span>
+                <img src={storyModeImage} alt="Story mode artwork" />
+                <span>Story mode</span>
               </div>
             </div>
           </section>
@@ -220,19 +360,147 @@ function App() {
         {stepIndex === 1 && (
           <section className="step-card">
             <div className="panel">
-              <h2>Select a World</h2>
-              <div className="pill-grid">
-                {['Arcane Empire', 'Fractured City', 'Shadow Market'].map((item) => (
-                  <OptionButton
-                    key={item}
-                    label={item}
-                    active={selections.world === item}
-                    onClick={() => updateSelection('world', item)}
-                  />
-                ))}
+              <h2>Choose Campaign Mode</h2>
+              <div className="card-grid">
+                <OptionCard
+                  label="Branching Story Campaign"
+                  image={step1Branching}
+                  active={selections.campaignMode === 'Branching Story Campaign'}
+                  onClick={() => updateSelection('campaignMode', 'Branching Story Campaign')}
+                />
+                <OptionCard
+                  label="Quest Mini-Game"
+                  image={step1MiniQuest}
+                  active={selections.campaignMode === 'Quest Mini-Game'}
+                  onClick={() => updateSelection('campaignMode', 'Quest Mini-Game')}
+                />
+                <OptionCard
+                  label="Card Game"
+                  image={step1CardGame}
+                  active={selections.campaignMode === 'Card Game'}
+                  onClick={() => updateSelection('campaignMode', 'Card Game')}
+                />
               </div>
+            </div>
 
-              <h2>Customize Your Arcane Empire</h2>
+            <div className="art-panel">
+              <div className="art-frame">
+                <img src={campaignImage} alt="Campaign mode artwork" />
+                <span>Campaign mode</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {stepIndex === 2 && (
+          <section className="step-card">
+            <div className="panel">
+              <h2>Choose Genre</h2>
+              <div className="card-grid">
+                <OptionCard
+                  label="Fantasy (LitRPG)"
+                  image={step1Fantasy}
+                  active={selections.genre === 'Fantasy (LitRPG)'}
+                  onClick={() => updateSelection('genre', 'Fantasy (LitRPG)')}
+                />
+                <OptionCard
+                  label="Mystery/Thriller"
+                  image={step1Mystery}
+                  active={selections.genre === 'Mystery/Thriller'}
+                  onClick={() => updateSelection('genre', 'Mystery/Thriller')}
+                />
+                <OptionCard
+                  label="Romance"
+                  image={step1Romance}
+                  active={selections.genre === 'Romance'}
+                  onClick={() => updateSelection('genre', 'Romance')}
+                />
+              </div>
+            </div>
+
+            <div className="art-panel">
+              <div className="art-frame">
+                <img src={genreImage} alt="Genre artwork" />
+                <span>Genre</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {stepIndex === 3 && (
+          <section className="step-card">
+            <div className="panel">
+              <h2>Choose Narrator Tone</h2>
+              <div className="card-grid">
+                <OptionCard
+                  label="Heroic"
+                  image={step1Heroic}
+                  active={selections.narrator === 'Heroic'}
+                  onClick={() => updateSelection('narrator', 'Heroic')}
+                />
+                <OptionCard
+                  label="Gritty"
+                  image={step1Gritty}
+                  active={selections.narrator === 'Gritty'}
+                  onClick={() => updateSelection('narrator', 'Gritty')}
+                />
+                <OptionCard
+                  label="Comedic"
+                  image={step1Comedic}
+                  active={selections.narrator === 'Comedic'}
+                  onClick={() => updateSelection('narrator', 'Comedic')}
+                />
+              </div>
+            </div>
+
+            <div className="art-panel">
+              <div className="art-frame">
+                <img src={narratorImage} alt="Narrator tone artwork" />
+                <span>Narrator tone</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {stepIndex === 4 && (
+          <section className="step-card">
+            <div className="panel">
+              <h2>Select a World</h2>
+              <div className="card-grid">
+                <OptionCard
+                  label="Arcane Empire"
+                  image={step2Arcane}
+                  active={selections.world === 'Arcane Empire'}
+                  onClick={() => updateSelection('world', 'Arcane Empire')}
+                />
+                <OptionCard
+                  label="Fractured City"
+                  image={step2Fractured}
+                  active={selections.world === 'Fractured City'}
+                  onClick={() => updateSelection('world', 'Fractured City')}
+                />
+                <OptionCard
+                  label="Shadow Market"
+                  image={step2Shadow}
+                  active={selections.world === 'Shadow Market'}
+                  onClick={() => updateSelection('world', 'Shadow Market')}
+                />
+              </div>
+            </div>
+
+            <div className="art-panel">
+              <div className="art-frame">
+                <img src={worldImage} alt="World selection artwork" />
+                <span>{selections.world}</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {stepIndex === 5 && (
+          <section className="step-card">
+            <div className="panel">
+              <h2>Customize Your {selections.world}</h2>
               <div className="radio-group">
                 <p>Magic System</p>
                 {['Regulated', 'Innate', 'Forbidden'].map((item) => (
@@ -253,8 +521,8 @@ function App() {
                     key={item}
                     label={item}
                     value={item}
-                    active={selections.faction === item}
-                    onClick={(value) => updateSelection('faction', value)}
+                    active={selections.factions.includes(item)}
+                    onClick={(value) => toggleListSelection('factions', value)}
                   />
                 ))}
               </div>
@@ -266,8 +534,8 @@ function App() {
                     key={item}
                     label={item}
                     value={item}
-                    active={selections.geography === item}
-                    onClick={(value) => updateSelection('geography', value)}
+                    active={selections.geographies.includes(item)}
+                    onClick={(value) => toggleListSelection('geographies', value)}
                   />
                 ))}
               </div>
@@ -275,14 +543,14 @@ function App() {
 
             <div className="art-panel">
               <div className="art-frame">
-                <img src={step2World} alt="Arcane world skyline concept art" />
-                <span>Arcane Empire</span>
+                <img src={worldImage} alt="World customization artwork" />
+                <span>World modules</span>
               </div>
             </div>
           </section>
         )}
 
-        {stepIndex === 2 && (
+        {stepIndex === 6 && (
           <section className="step-card">
             <div className="panel">
               <h2>Customize Your Protagonist</h2>
@@ -370,14 +638,14 @@ function App() {
 
             <div className="art-panel">
               <div className="art-frame">
-                <img src={step3Hero} alt="Character concept art" />
-                <span>Protagonist concept</span>
+                <img src={step3Panel} alt="Character mechanics mockup" />
+                <span>Character mechanics</span>
               </div>
             </div>
           </section>
         )}
 
-        {stepIndex === 3 && (
+        {stepIndex === 7 && (
           <section className="step-card">
             <div className="panel">
               <h2>Tell us about your Story</h2>
@@ -405,16 +673,41 @@ function App() {
               <h2>Edit your Key Decisions</h2>
               <div className="decision-list">
                 {selections.decisions.map((decision, index) => (
-                  <div className="decision-item" key={`${decision}-${index}`}>
+                  <div className="decision-item" key={decision.id}>
                     <input
                       type="text"
-                      value={decision}
+                      value={decision.text}
                       onChange={(event) => updateDecision(index, event.target.value)}
                     />
                     <div className="decision-actions">
-                      <button type="button">Edit</button>
                       <button type="button" onClick={() => removeDecision(index)}>
                         Del
+                      </button>
+                    </div>
+                    <div className="decision-options">
+                      {decision.options.map((option, optionIndex) => (
+                        <div className="decision-option" key={`${decision.id}-opt-${optionIndex}`}>
+                          <input
+                            type="text"
+                            value={option}
+                            onChange={(event) =>
+                              updateDecisionOption(index, optionIndex, event.target.value)
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeDecisionOption(index, optionIndex)}
+                          >
+                            Del
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        className="ghost add-option"
+                        onClick={() => addDecisionOption(index)}
+                      >
+                        + Add option
                       </button>
                     </div>
                   </div>
@@ -427,17 +720,18 @@ function App() {
 
             <div className="art-panel">
               <div className="art-frame">
-                <img src={step4Scene} alt="Tavern scene concept art" />
-                <span>Scene preview</span>
+                <img src={step4Panel} alt="Interactive scene mockup" />
+                <span>Interactive scene</span>
               </div>
             </div>
           </section>
         )}
 
-        {stepIndex === 4 && (
+        {stepIndex === 8 && (
           <section className="step-card preview">
             <div className="panel preview-panel">
               <h2>Game Preview</h2>
+              <img className="preview-image" src={step5Preview} alt="Game preview artwork" />
               <div className="parchment">
                 <p>
                   The tavern&apos;s warmth is a stark contrast to the biting cold outside. You, a Court
