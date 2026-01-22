@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Marcellus&family=Space+Grotesk:wght@300;400;600&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 90, 162, 0.2), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(120, 60, 200, 0.2), transparent 50%),
+    linear-gradient(180deg, #0a0316, #140726 55%, #0b0412);
+  color: #fff;
+  min-height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(165, 90, 255, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 90, 255, 0.15) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+}
